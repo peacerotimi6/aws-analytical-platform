@@ -1,0 +1,24 @@
+# Accepted findings. Every entry says why. Both ID styles are listed because
+# Trivy has used AVD-AWS-xxxx and AWS-xxxx in different versions.
+
+# EKS public API endpoint. Needed so GitHub-hosted runners and a laptop can
+# reach it. Narrowed with cluster_endpoint_public_access_cidrs; auth is IAM
+# through EKS access entries. Production: private endpoint + self-hosted
+# runner or VPN.
+AVD-AWS-0040
+AWS-0040
+AVD-AWS-0041
+AWS-0041
+
+# Dashboard ALB is internet-facing on purpose (phase 6). Every request goes
+# through Cognito sign-in on the ALB before reaching the app.
+AVD-AWS-0053
+AWS-0053
+AVD-AWS-0107
+AWS-0107
+
+# Egress to 0.0.0.0/0 from the ALB (Cognito token endpoint) and Fargate tasks
+# (ECR, CloudWatch Logs through NAT). Production: VPC endpoints for ECR and
+# Logs, then narrow this.
+AVD-AWS-0104
+AWS-0104

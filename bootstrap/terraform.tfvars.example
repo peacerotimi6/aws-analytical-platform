@@ -1,0 +1,3 @@
+github_repo         = "your-github-user/aws-analytical-platform"
+budget_alert_emails = ["you@example.com"]
+budget_limit_usd    = 40

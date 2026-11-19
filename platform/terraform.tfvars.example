@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars (gitignored).
+github_repo = "your-github-user/aws-analytical-platform"
+
+# The identity you run terraform with locally, so you get cluster-admin.
+# Find it with: aws sts get-caller-identity
+# For an SSO session, use the role ARN without the /aws-reserved/... path.
+cluster_admin_arns = ["arn:aws:iam::123456789012:role/AWSReservedSSO_AdministratorAccess_abc123"]
+
+# Narrow the public EKS API to your IP (curl -s https://checkip.amazonaws.com).
+# Leave open if GitHub-hosted runners apply the apps stack.
+# cluster_endpoint_public_access_cidrs = ["203.0.113.10/32"]
+
+# Cheaper, but nodes can be reclaimed mid-session.
+# node_capacity_type = "SPOT"
+
+# Set false if the account already has a detector in this region.
+# enable_guardduty = false

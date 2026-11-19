@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (gitignored). Pass the OAuth secret as an
+# environment variable instead of writing it here:
+#   export TF_VAR_github_oauth_client_secret=...
+
+jupyter_users          = ["your-github-username", "a-colleague"]
+jupyter_admin_users    = ["your-github-username"]
+github_oauth_client_id = "Iv1.xxxxxxxxxxxxxxxx"
+
+# Phase 5
+enable_monitoring = false
