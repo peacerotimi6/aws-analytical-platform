@@ -99,6 +99,7 @@ jobs:
       id-token: write # lets the job request the OIDC token
     env:
       TF_VAR_github_repo: ${{ github.repository }}
+      TF_VAR_github_oidc_subject_prefix: ${{ vars.OIDC_SUBJECT_PREFIX }}
       TF_VAR_cluster_admin_arns: ${{ vars.CLUSTER_ADMIN_ARNS || '[]' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -151,6 +152,7 @@ jobs:
       id-token: write
     env:
       TF_VAR_github_repo: ${{ github.repository }}
+      TF_VAR_github_oidc_subject_prefix: ${{ vars.OIDC_SUBJECT_PREFIX }}
       TF_VAR_cluster_admin_arns: ${{ vars.CLUSTER_ADMIN_ARNS || '[]' }}
       TF_VAR_state_bucket: ${{ vars.TF_STATE_BUCKET }}
       TF_VAR_jupyter_users: ${{ vars.JUPYTER_USERS }}

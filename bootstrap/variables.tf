@@ -47,3 +47,16 @@ variable "create_github_oidc_provider" {
   type        = bool
   default     = true
 }
+
+variable "github_oidc_subject_prefix" {
+  description = <<-EOT
+    Start of the GitHub OIDC `sub` claim the CI roles trust. Leave null for the
+    classic format, repo:<owner>/<name>. Repositories using GitHub's immutable
+    subject send repo:<owner>@<owner-id>/<name>@<repo-id> instead, which still
+    matches if the repo is renamed and does NOT match a re-created repo with the
+    same name. Find yours with:
+      gh api repos/<owner>/<name>/actions/oidc/customization/sub --jq .sub_claim_prefix
+  EOT
+  type        = string
+  default     = null
+}

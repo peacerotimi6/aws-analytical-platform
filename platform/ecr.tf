@@ -59,7 +59,7 @@ data "aws_iam_policy_document" "ecr_push_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/main"]
+      values   = ["${local.oidc_subject_prefix}:ref:refs/heads/main"]
     }
   }
 }
@@ -101,4 +101,8 @@ resource "aws_iam_role_policy" "ecr_push" {
   name   = "ecr-push"
   role   = aws_iam_role.ecr_push.id
   policy = data.aws_iam_policy_document.ecr_push.json
+}
+
+locals {
+  oidc_subject_prefix = coalesce(var.github_oidc_subject_prefix, "repo:${var.github_repo}")
 }

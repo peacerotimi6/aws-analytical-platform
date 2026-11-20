@@ -44,8 +44,8 @@ data "aws_iam_policy_document" "plan_trust" {
       test     = "StringLike"
       variable = "${local.oidc_host}:sub"
       values = [
-        "repo:${var.github_repo}:pull_request",
-        "repo:${var.github_repo}:ref:refs/heads/main",
+        "${local.oidc_subject_prefix}:pull_request",
+        "${local.oidc_subject_prefix}:ref:refs/heads/main",
       ]
     }
   }
@@ -68,7 +68,7 @@ data "aws_iam_policy_document" "apply_trust" {
     condition {
       test     = "StringEquals"
       variable = "${local.oidc_host}:sub"
-      values   = ["repo:${var.github_repo}:environment:${var.github_apply_environment}"]
+      values   = ["${local.oidc_subject_prefix}:environment:${var.github_apply_environment}"]
     }
   }
 }
@@ -118,4 +118,9 @@ resource "aws_iam_role" "apply" {
 resource "aws_iam_role_policy_attachment" "apply_admin" {
   role       = aws_iam_role.apply.name
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}
+
+locals {
+  # coalesce skips null and "" (an unset GitHub variable arrives as "").
+  oidc_subject_prefix = coalesce(var.github_oidc_subject_prefix, "repo:${var.github_repo}")
 }

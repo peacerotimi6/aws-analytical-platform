@@ -1,3 +1,7 @@
 github_repo         = "your-github-user/aws-analytical-platform"
 budget_alert_emails = ["you@example.com"]
 budget_limit_usd    = 40
+
+# Only if your repo uses GitHub's immutable OIDC subject. Find it with:
+#   gh api repos/<owner>/<name>/actions/oidc/customization/sub --jq .sub_claim_prefix
+# github_oidc_subject_prefix = "repo:owner@123456/aws-analytical-platform@7890123"

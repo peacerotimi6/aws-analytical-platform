@@ -794,6 +794,17 @@ These came up while building and checking the code, before any `apply`.
    `.trivyignore`: bootstrap is the free foundation, and a CMK adds cost and a key policy for
    little gain in a one-person sandbox. The gate worked as intended: a finding is either fixed
    or explicitly accepted with a reason, never silently ignored.
+8. **CI could not sign in to AWS: `Not authorized to perform sts:AssumeRoleWithWebIdentity`
+   (2026-11-20).** The OIDC provider and role existed, so the trust condition was the suspect.
+   `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` showed the repository uses
+   GitHub's **immutable subject**: the token's `sub` was
+   `repo:peacerotimi6@167862157/aws-analytical-platform@1464863340:ref:refs/heads/main`, while the
+   role trusted `repo:peacerotimi6/aws-analytical-platform:ref:refs/heads/main`. Rather than switch
+   GitHub back to the name-only format, the trust policies now take the subject prefix as a
+   variable (`github_oidc_subject_prefix`, and the `OIDC_SUBJECT_PREFIX` repo variable in CI). The
+   ID-based subject is the safer one: if the repo were deleted and someone re-created one with the
+   same name, its tokens would not match. `terraform plan` on bootstrap showed exactly 2 in-place
+   changes (the two trust policies) before applying.
 
 Known pitfalls designed around (not hit, because the code avoids them):
 
