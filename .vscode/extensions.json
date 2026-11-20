@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "hashicorp.terraform",
+    "ms-kubernetes-tools.vscode-kubernetes-tools",
+    "amazonwebservices.aws-toolkit-vscode",
+    "github.vscode-github-actions",
+    "redhat.vscode-yaml",
+    "ms-python.python",
+    "ms-toolsai.jupyter",
+    "ms-azuretools.vscode-docker",
+    "timonwong.shellcheck",
+    "bierner.markdown-mermaid"
+  ]
+}

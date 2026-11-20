@@ -14,3 +14,7 @@ RUN pip install --no-cache-dir \
  && fix-permissions "/home/${NB_USER}"
 
 COPY --chown=${NB_UID}:${NB_GID} s3-quickstart.ipynb /opt/examples/s3-quickstart.ipynb
+
+# The base image already runs as jovyan, but say so explicitly: scanners
+# (Trivy DS-0002) and readers should not have to know the base image.
+USER ${NB_UID}

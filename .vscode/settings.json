@@ -1,0 +1,26 @@
+{
+  "[terraform]": {
+    "editor.defaultFormatter": "hashicorp.terraform",
+    "editor.formatOnSave": true
+  },
+  "[terraform-vars]": {
+    "editor.defaultFormatter": "hashicorp.terraform",
+    "editor.formatOnSave": true
+  },
+  "terraform.experimentalFeatures.validateOnSave": true,
+  "files.associations": {
+    "*.tfvars.example": "terraform-vars",
+    "backend.hcl": "terraform-vars"
+  },
+  "files.exclude": {
+    "**/.terraform": true
+  },
+  "search.exclude": {
+    "**/.terraform": true,
+    "**/*.tfstate*": true
+  },
+  "yaml.schemas": {
+    "https://json.schemastore.org/github-workflow.json": ".github/workflows/*.yml"
+  },
+  "makefile.configureOnOpen": false
+}

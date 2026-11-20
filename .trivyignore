@@ -22,3 +22,10 @@ AWS-0107
 # Logs, then narrow this.
 AVD-AWS-0104
 AWS-0104
+
+# State bucket uses SSE-KMS with the AWS-managed aws/s3 key, not a customer-
+# managed key. Bootstrap is the free, long-lived foundation; a CMK adds about
+# $1/month and a key policy to manage. The data is still encrypted at rest,
+# access is IAM-controlled and TLS-only. Production: use a CMK.
+AVD-AWS-0132
+AWS-0132
