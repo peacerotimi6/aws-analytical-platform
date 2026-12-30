@@ -186,6 +186,7 @@ to every user's folder, and the script checks the result is `ALLOWED` for its ow
 │   ├── monitoring.tf          kube-prometheus-stack, alert rules, Alertmanager routing
 │   ├── variables.tf · outputs.tf · versions.tf · terraform.tfvars.example
 ├── dashboard/                 Phase 6 (optional). State: dashboard/terraform.tfstate
+├── database/                  Phase 7 (optional): RDS Postgres, backup-check Lambda, alarms. State: database/terraform.tfstate
 │   ├── main.tf                ACM, Cognito, ALB, ECS cluster/service, IAM, DNS
 │   ├── app/                   Streamlit app, requirements.txt, Dockerfile
 │   └── variables.tf · versions.tf
@@ -423,6 +424,27 @@ Shared datasets are uploaded by an administrator, not by notebook users (they ca
 ```bash
 aws s3 cp data.csv s3://$(terraform -chdir=platform output -raw user_data_bucket)/datasets/data.csv
 ```
+
+### Step 7: Database, backups and restore test (phase 7, optional)
+
+A managed PostgreSQL 17 database on RDS, built to production habits at demo size.
+
+```bash
+make database                 # RDS + backup-check Lambda + alarms (about 10 minutes)
+make backup-check             # run the Lambda now: backup age and restore lag
+make restore-test             # restore the latest backup to a temporary instance, check it, delete it
+```
+
+| Concern | How it is handled |
+|---|---|
+| Network | Private subnets only, `publicly_accessible = false`. The security group allows 5432 from the VPC CIDR and has no egress. `rds.force_ssl = 1`, so every connection is TLS. |
+| Credentials | `manage_master_user_password`: RDS generates the master password and keeps it in Secrets Manager, encrypted with the platform KMS key. It never appears in Terraform state, code or CI. IAM database authentication is on for application roles. |
+| Encryption | Storage, automated snapshots, Performance Insights and the master secret all use the platform KMS key. |
+| Backups | Daily automated snapshot (02:00–03:00 UTC) plus continuous transaction logs: point-in-time recovery to any second in the last 7 days. Storage autoscaling (20 to 50 GiB) so a full disk grows instead of failing. |
+| Backups actually working | `backup_check` Lambda (Python, arm64, X-Ray tracing) runs every 6 hours from EventBridge. It publishes `BackupAgeHours` and `RestoreLagMinutes`; alarms fire if the newest snapshot is older than 26 hours, point-in-time recovery falls more than 15 minutes behind, the data stops arriving, or the Lambda itself errors. Least-privilege role: describe this one database and its snapshots, write to one metric namespace. |
+| Backups actually restore | `scripts/restore-test.sh` restores to the latest restorable time as a new instance (the original is never touched), times it, checks encryption, KMS key, privacy and engine version, runs `pg_isready` from a pod inside the VPC, deletes the copy even on failure, and appends the result to `docs/restore-tests.md`. |
+| Health | Alarms on CPU, free storage and connections, plus slow-query (>1 s), DDL and connection logging exported to CloudWatch Logs. All alarms go to one KMS-encrypted SNS topic; set `alert_email` to subscribe. |
+| Production switches | `multi_az = true`, `deletion_protection = true`, `skip_final_snapshot = false`. Off by default so the demo destroys cleanly and cheaply. |
 
 ---
 
@@ -682,6 +704,7 @@ Approximate eu-west-2 on-demand prices. Check the
 | S3, ECR storage | per GB | cents |
 | **Phases 1–5** | | **≈ $0.36/h ≈ $9/day ≈ $260/month** |
 | Phase 6: ALB + 1 Fargate task (0.25 vCPU / 0.5 GB) + hosted zone | when applied | ≈ $0.04/h + $0.50/month |
+| Phase 7: db.t4g.micro + 20 GiB gp3 + alerts KMS key; Lambda within free tier | when applied | ≈ $0.02/h + $1/month; a restore test adds a few cents |
 
 - A 4-hour working session costs about **$1.50**. Build, use, then `make destroy`.
 - Ways to cut cost: `node_capacity_type = "SPOT"`, `node_desired_size = 1`, keep
@@ -878,6 +901,9 @@ Fill this in on the first real run. It's the evidence for the interview.
 | | Signed in, started a server | | |
 | | `make check-isolation` result | | |
 | | Idle culler stopped a server | | |
+| | `make database` | | |
+| | `make backup-check` output | | |
+| | `make restore-test`: time to restore, result | | |
 | | `make destroy`: clean? | | |
 | | Cost Explorer next day | | |
 

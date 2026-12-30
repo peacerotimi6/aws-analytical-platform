@@ -12,6 +12,7 @@ locals {
 }
 
 module "eks" {
+  count   = var.enable_eks ? 1 : 0
   source  = "terraform-aws-modules/eks/aws"
   version = "~> 21.0"
 
@@ -64,7 +65,7 @@ module "eks" {
     coredns    = {}
     aws-ebs-csi-driver = {
       pod_identity_association = [{
-        role_arn        = module.ebs_csi_pod_identity.iam_role_arn
+        role_arn        = module.ebs_csi_pod_identity[0].iam_role_arn
         service_account = "ebs-csi-controller-sa"
       }]
     }
@@ -113,6 +114,7 @@ module "eks" {
 }
 
 module "ebs_csi_pod_identity" {
+  count   = var.enable_eks ? 1 : 0
   source  = "terraform-aws-modules/eks-pod-identity/aws"
   version = "~> 2.0"
 

@@ -102,7 +102,10 @@ resource "aws_s3_bucket_policy" "user_data" {
 
 # ------------------------------------------------------- shared user role ---
 
+# Only useful with the cluster: pods are the only thing that can assume it.
 data "aws_iam_policy_document" "jupyter_user_trust" {
+  count = var.enable_eks ? 1 : 0
+
   statement {
     actions = ["sts:AssumeRole", "sts:TagSession"]
     principals {
@@ -118,15 +121,17 @@ data "aws_iam_policy_document" "jupyter_user_trust" {
     condition {
       test     = "ArnEquals"
       variable = "aws:SourceArn"
-      values   = [module.eks.cluster_arn]
+      values   = [module.eks[0].cluster_arn]
     }
   }
 }
 
 resource "aws_iam_role" "jupyter_user" {
+  count = var.enable_eks ? 1 : 0
+
   name               = "${var.name}-jupyter-user"
   description        = "Assumed by every JupyterHub user pod through EKS Pod Identity; S3 access is scoped per user by session tag"
-  assume_role_policy = data.aws_iam_policy_document.jupyter_user_trust.json
+  assume_role_policy = data.aws_iam_policy_document.jupyter_user_trust[0].json
 }
 
 data "aws_iam_policy_document" "jupyter_user" {
@@ -195,7 +200,9 @@ data "aws_iam_policy_document" "jupyter_user" {
 }
 
 resource "aws_iam_role_policy" "jupyter_user" {
+  count = var.enable_eks ? 1 : 0
+
   name   = "per-user-s3"
-  role   = aws_iam_role.jupyter_user.id
+  role   = aws_iam_role.jupyter_user[0].id
   policy = data.aws_iam_policy_document.jupyter_user.json
 }

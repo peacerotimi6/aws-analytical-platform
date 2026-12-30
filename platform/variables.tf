@@ -29,6 +29,12 @@ variable "single_nat_gateway" {
 
 # -------------------------------------------------------------------- eks ---
 
+variable "enable_eks" {
+  description = "Set false to leave out the EKS cluster and the JupyterHub user role. The dashboard and database stacks do not need them; the apps stack does."
+  type        = bool
+  default     = true
+}
+
 variable "kubernetes_version" {
   description = "EKS Kubernetes version. Check `aws eks describe-cluster-versions` for what is in standard support."
   type        = string

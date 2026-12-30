@@ -22,5 +22,6 @@
   "yaml.schemas": {
     "https://json.schemastore.org/github-workflow.json": ".github/workflows/*.yml"
   },
-  "makefile.configureOnOpen": false
+  "makefile.configureOnOpen": false,
+  "envWatcher.enabled": false
 }

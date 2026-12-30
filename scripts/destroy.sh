@@ -38,6 +38,10 @@ destroy_stack() {
 destroy_stack dashboard \
   -var image_tag=destroy -var domain_name=destroy.invalid -var route53_zone_name=invalid
 
+# 1b. Database. Its defaults skip the final snapshot and delete automated
+#     backups, so nothing is left costing money.
+destroy_stack database
+
 # 2. Apps. Deleting the namespace deletes every user PVC; the EBS CSI driver
 #    (still running, it lives in the platform stack) then deletes the volumes.
 destroy_stack apps \

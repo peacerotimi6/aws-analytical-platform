@@ -1,4 +1,4 @@
-# Order matters: bootstrap -> platform -> apps -> (dashboard).
+# Order matters: bootstrap -> platform -> apps -> (dashboard, database).
 # Destroy runs the other way round; see scripts/destroy.sh.
 
 # Written for the GNU make 3.81 that ships with macOS: no .ONESHELL, so each
@@ -16,7 +16,7 @@ $(shell mkdir -p $(TF_PLUGIN_CACHE_DIR))
 STATE_BUCKET = $(shell sed -n 's/^ *bucket *= *"\(.*\)"/\1/p' backend.hcl 2>/dev/null)
 export TF_VAR_state_bucket = $(STATE_BUCKET)
 
-.PHONY: help bootstrap platform apps dashboard kubeconfig hub grafana check-isolation destroy nuke fmt validate
+.PHONY: help bootstrap platform apps dashboard database restore-test backup-check kubeconfig hub grafana check-isolation destroy nuke fmt validate
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -32,6 +32,15 @@ apps: backend.hcl ## Phase 2,3,5: JupyterHub, per-user identity, monitoring
 
 dashboard: backend.hcl ## Phase 6 (optional): Streamlit on ECS Fargate behind ALB + Cognito
 	cd dashboard && terraform init -input=false -backend-config=../backend.hcl && terraform apply
+
+database: backend.hcl ## Phase 7 (optional): RDS Postgres, backups, backup-check Lambda, alarms
+	cd database && terraform init -input=false -backend-config=../backend.hcl && terraform apply
+
+backup-check: ## Run the backup-check Lambda now and show what it found
+	aws lambda invoke --region $(REGION) --function-name $(NAME)-postgres-backup-check /dev/stdout
+
+restore-test: ## Restore the latest backup to a temporary instance, check it, time it, delete it
+	./scripts/restore-test.sh
 
 kubeconfig: ## Point kubectl at the cluster
 	aws eks update-kubeconfig --region $(REGION) --name $(NAME)-eks

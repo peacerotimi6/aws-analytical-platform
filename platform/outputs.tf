@@ -15,15 +15,16 @@ output "public_subnet_ids" {
 }
 
 output "cluster_name" {
-  value = module.eks.cluster_name
+  description = "Null when enable_eks is false, like the other cluster outputs."
+  value       = one(module.eks[*].cluster_name)
 }
 
 output "cluster_endpoint" {
-  value = module.eks.cluster_endpoint
+  value = one(module.eks[*].cluster_endpoint)
 }
 
 output "cluster_certificate_authority_data" {
-  value = module.eks.cluster_certificate_authority_data
+  value = one(module.eks[*].cluster_certificate_authority_data)
 }
 
 output "user_data_bucket" {
@@ -35,7 +36,7 @@ output "user_data_bucket_arn" {
 }
 
 output "jupyter_user_role_arn" {
-  value = aws_iam_role.jupyter_user.arn
+  value = one(aws_iam_role.jupyter_user[*].arn)
 }
 
 output "jupyterhub_namespace" {
@@ -56,5 +57,5 @@ output "ecr_push_role_arn" {
 }
 
 output "kubeconfig_command" {
-  value = "aws eks update-kubeconfig --region ${var.region} --name ${module.eks.cluster_name}"
+  value = var.enable_eks ? "aws eks update-kubeconfig --region ${var.region} --name ${local.cluster_name}" : null
 }

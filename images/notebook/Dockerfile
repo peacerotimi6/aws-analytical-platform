@@ -1,20 +1,31 @@
-# Notebook image for JupyterHub users: upstream Jupyter scipy image plus the
-# tools to work with the user's S3 folder. Built and Trivy-scanned in CI,
-# pushed to ECR, then set as singleuser_image in the apps stack.
-ARG BASE_TAG=2026-11-16
-FROM quay.io/jupyter/scipy-notebook:${BASE_TAG}
+# Stage 1: install the packages
+FROM python:3.13-slim AS builder
 
-# boto3 picks up EKS Pod Identity credentials automatically
-# (AWS_CONTAINER_CREDENTIALS_FULL_URI is injected into the pod).
-RUN pip install --no-cache-dir \
-      "boto3>=1.35,<2" \
-      "s3fs>=2024.10" \
-      "pyarrow>=17" \
- && fix-permissions "${CONDA_DIR}" \
- && fix-permissions "/home/${NB_USER}"
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
-COPY --chown=${NB_UID}:${NB_GID} s3-quickstart.ipynb /opt/examples/s3-quickstart.ipynb
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# The base image already runs as jovyan, but say so explicitly: scanners
-# (Trivy DS-0002) and readers should not have to know the base image.
-USER ${NB_UID}
+# Stage 2: the image that runs
+FROM python:3.13-slim
+
+ENV PATH="/opt/venv/bin:$PATH" \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    SHELL=/bin/bash
+
+RUN useradd --create-home --uid 1000 --gid 100 --shell /bin/bash jovyan
+
+COPY --from=builder /opt/venv /opt/venv
+COPY s3-quickstart.ipynb /opt/examples/s3-quickstart.ipynb
+
+USER 1000
+WORKDIR /home/jovyan
+
+EXPOSE 8888
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8888/api')"
+
+  CMD ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser"]
