@@ -57,7 +57,7 @@ else:
     df = sample()
     st.info("No CSV files under datasets/ yet, so this shows generated sample data.")
 
-st.dataframe(df.head(50), use_container_width=True)
+st.dataframe(df.head(50), width="stretch")
 
 numeric = df.select_dtypes("number").columns.tolist()
 if numeric:
